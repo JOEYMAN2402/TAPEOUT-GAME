@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tape-Out — a chip-design puzzle game</title>
+<meta name="description" content="Place blocks, route wires, close timing, catch the bug. A cozy lo-fi chip-design puzzle game with a daily puzzle. No account, no ads.">
+<meta name="theme-color" content="#1d1730">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button class="logo" id="goHome" aria-label="Home"><span class="chip"></span><b>TAPE-OUT</b></button>
+  <div class="grow"></div>
+  <a class="ico" href="../index.html" title="Back to portfolio" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card)">↩</a>
+  <button class="ico" id="btnMusic" title="Music" aria-pressed="false">♪</button>
+  <button class="ico" id="btnSfx" title="Sound effects" aria-pressed="true">♬</button>
+  <button class="ico" id="btnHelp" title="How to play">?</button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="vHome" class="view">
+    <div class="hero">
+      <h1>Ship the chip.</h1>
+      <p>Place the blocks. Route the wires. Close timing. Then catch the bug in the waveform.<br>A tiny chip-design game. No account. No ads. Progress stays on your device.</p>
+    </div>
+    <div class="menu">
+      <button class="card big" data-go="daily"><i>📅</i><b>Daily Tape-Out</b><span id="dailyState">One puzzle a day, the same for everyone</span></button>
+      <button class="card big" data-go="dailybug"><i>🐞</i><b>Daily Bug</b><span id="dailyBugState">Find the cycle where it breaks</span></button>
+      <button class="card" data-go="campaign"><i>🧩</i><b>Campaign</b><span id="campState">12 place &amp; route levels</span></button>
+      <button class="card" data-go="bughunt"><i>🔍</i><b>Bug Hunt</b><span id="bugState">8 waveform levels</span></button>
+      <button class="card" data-go="free"><i>🎲</i><b>Random die</b><span>Endless fresh puzzles</span></button>
+      <button class="card" data-go="save"><i>💾</i><b>Save code</b><span>Move progress to another device</span></button>
+    </div>
+    <p class="streak" id="streakLine"></p>
+  </section>
+
+  <!-- LEVEL SELECT -->
+  <section id="vLevels" class="view hidden">
+    <div class="bar"><button class="back" data-go="home">← Back</button><h2 id="levelsTitle">Campaign</h2></div>
+    <div class="grid" id="levelGrid"></div>
+  </section>
+
+  <!-- PLACE & ROUTE -->
+  <section id="vGame" class="view hidden">
+    <div class="bar">
+      <button class="back" id="gBack">← Back</button>
+      <h2 id="gTitle">Level</h2>
+      <div class="grow"></div>
+      <div class="seg" id="gMode"><button data-m="place">Place</button><button data-m="route" class="on">Route</button></div>
+    </div>
+    <div class="gameWrap">
+      <div class="boardBox"><canvas id="board"></canvas></div>
+      <aside class="side">
+        <div class="chips" id="gChips"></div>
+        <div class="meter"><span>Wire length</span><b id="gLen">0</b><span class="dim" id="gGoal"></span></div>
+        <div class="stars" id="gStars"></div>
+        <ul class="nets" id="gNets"></ul>
+        <div class="btns">
+          <button id="gRot">Rotate (R)</button>
+          <button id="gUndo">Rip up all</button>
+          <button id="gHint">Hint</button>
+          <button id="gTape" class="primary" disabled>Tape out!</button>
+        </div>
+        <p class="tipline" id="gTip"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BUG HUNT -->
+  <section id="vBug" class="view hidden">
+    <div class="bar"><button class="back" id="bBack">← Back</button><h2 id="bTitle">Bug Hunt</h2><div class="grow"></div><div class="hearts" id="bHearts"></div></div>
+    <div class="bugWrap">
+      <p class="spec" id="bSpec"></p>
+      <div class="wvBox"><canvas id="wave"></canvas></div>
+      <div class="btns"><button id="bHint">Hint</button><button id="bFlag" class="primary" disabled>Flag it!</button></div>
+      <p class="tipline" id="bMsg">Tap the first clock cycle where the spec is broken.</p>
+    </div>
+  </section>
+</main>
+
+<!-- mascot -->
+<div id="mochi" aria-live="polite"><div id="mochiSay"></div>
+<svg viewBox="0 0 64 64" width="64" height="64" shape-rendering="crispEdges" id="mochiSvg" aria-hidden="true">
+  <rect x="14" y="8" width="8" height="10" fill="#f0c79d"/><rect x="42" y="8" width="8" height="10" fill="#f0c79d"/>
+  <rect x="16" y="11" width="4" height="5" fill="#e58f8f"/><rect x="44" y="11" width="4" height="5" fill="#e58f8f"/>
+  <rect x="12" y="16" width="40" height="30" fill="#f0c79d"/><rect x="16" y="46" width="32" height="8" fill="#f0c79d"/>
+  <rect x="12" y="52" width="10" height="6" fill="#f0c79d"/><rect x="42" y="52" width="10" height="6" fill="#f0c79d"/>
+  <g id="mEyes"><rect x="20" y="26" width="6" height="8" fill="#4a3358"/><rect x="38" y="26" width="6" height="8" fill="#4a3358"/><rect x="22" y="28" width="2" height="2" fill="#fff"/><rect x="40" y="28" width="2" height="2" fill="#fff"/></g>
+  <rect x="29" y="36" width="6" height="3" fill="#e58f8f"/><rect x="31" y="39" width="2" height="3" fill="#4a3358"/>
+  <rect x="4" y="22" width="10" height="2" fill="#4a3358" opacity=".5"/><rect x="50" y="22" width="10" height="2" fill="#4a3358" opacity=".5"/>
+</svg></div>
+
+<!-- modals -->
+<div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
+
+<script src="js/gen.js"></script>
+<script src="js/bug.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
